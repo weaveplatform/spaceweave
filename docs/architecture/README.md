@@ -10,6 +10,7 @@ editable `.drawio` source next to its `.drawio.svg` in [`diagrams/`](diagrams/).
 | [Integration architecture](integration-architecture.md) | Every system-to-system integration: single view, system context and containers |
 | [Network and trust boundaries](network.md) | Edge, private origin, private endpoints, fixed egress, trust boundaries TB1–TB4 |
 | [Identity and Conditional Access](identity.md) | Each kind of caller, its Entra registration and credential, the Conditional Access policy that applies (or why none does), and what spaceweave checks itself |
+| [Authorization](authorization.md) | Permissions, built-in and custom roles, role assignments to people, groups and applications at a scope that cascades from site to building to level, decided by Cedar ([pattern playback](authorization-patterns.md)) |
 | [Deployment and UK residency](deployment.md) | Environments, UK regions, disaster recovery, where each store lives |
 | [State machines](state-machines.md) | BookingOccurrence, BookingIntent, WaitlistEntry and the versioned artefacts |
 | [Integration sequences](sequences.md) | Room panel through Exchange, assistant through MCP, outbox to webhook, Entra SCIM |

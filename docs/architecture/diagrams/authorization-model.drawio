@@ -1,0 +1,82 @@
+<mxfile host="localhost">
+  <diagram id="9ndatka5-e0a0" name="Page-1">
+    <mxGraphModel dx="1096" dy="554" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" background="#161823" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="t" parent="1" style="text;fontColor=#e6e8f0;fontSize=16;fontStyle=1;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="Authorization model" vertex="1">
+          <mxGeometry height="30" width="300" x="40" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="perm" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontColor=#e6e8f0;fontFamily=Helvetica;strokeWidth=1.2;strokeColor=#f5b13d;whiteSpace=wrap;html=1;" value="&lt;b style=&quot;color:#f5b13d&quot;&gt;Permission&lt;/b&gt;&lt;br&gt;Defined in code, stable id&lt;br&gt;&lt;font face=&quot;Courier New&quot;&gt;floorplan.publish&lt;/font&gt;&lt;br&gt;= one Cedar action" vertex="1">
+          <mxGeometry height="90" width="200" x="40" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="role" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontColor=#e6e8f0;fontFamily=Helvetica;strokeWidth=1.2;strokeColor=#8b5cf6;whiteSpace=wrap;html=1;" value="&lt;b style=&quot;color:#8b5cf6&quot;&gt;Role&lt;/b&gt;&lt;br&gt;Named set of permissions, no scope&lt;br&gt;Built-in (read-only) or custom" vertex="1">
+          <mxGeometry height="90" width="200" x="300" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="asg" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontColor=#e6e8f0;fontFamily=Helvetica;strokeWidth=1.2;strokeColor=#3b82f6;whiteSpace=wrap;html=1;" value="&lt;b style=&quot;color:#3b82f6&quot;&gt;Role assignment&lt;/b&gt;&lt;br&gt;principal + role + scope&lt;br&gt;source: direct | group-mapping&lt;br&gt;optional expiry" vertex="1">
+          <mxGeometry height="90" width="200" x="300" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="pz" parent="1" style="rounded=1;arcSize=3;absoluteArcSize=1;fillColor=#1b1e2b;fontFamily=Helvetica;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;strokeWidth=1.2;strokeColor=#ec4899;fontColor=#ec4899;whiteSpace=wrap;html=1;" value="Principal" vertex="1">
+          <mxGeometry height="250" width="220" x="20" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="user" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontColor=#e6e8f0;fontFamily=Helvetica;strokeWidth=1.2;strokeColor=#ec4899;whiteSpace=wrap;html=1;" value="&lt;b&gt;User&lt;/b&gt;&lt;br&gt;status from SCIM" vertex="1">
+          <mxGeometry height="50" width="180" x="40" y="235" as="geometry" />
+        </mxCell>
+        <mxCell id="grp" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontColor=#e6e8f0;fontFamily=Helvetica;strokeWidth=1.2;strokeColor=#ec4899;whiteSpace=wrap;html=1;" value="&lt;b&gt;Group&lt;/b&gt;&lt;br&gt;Entra (SCIM) or spaceweave team" vertex="1">
+          <mxGeometry height="50" width="180" x="40" y="315" as="geometry" />
+        </mxCell>
+        <mxCell id="app" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontColor=#e6e8f0;fontFamily=Helvetica;strokeWidth=1.2;strokeColor=#ec4899;whiteSpace=wrap;html=1;" value="&lt;b&gt;Application&lt;/b&gt;&lt;br&gt;script or integration" vertex="1">
+          <mxGeometry height="50" width="180" x="40" y="385" as="geometry" />
+        </mxCell>
+        <mxCell id="sz" parent="1" style="rounded=1;arcSize=3;absoluteArcSize=1;fillColor=#1b1e2b;fontFamily=Helvetica;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;strokeWidth=1.2;strokeColor=#2ee6c5;fontColor=#2ee6c5;whiteSpace=wrap;html=1;" value="Scope (cascades down)" vertex="1">
+          <mxGeometry height="330" width="220" x="560" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="org" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontColor=#e6e8f0;fontFamily=Helvetica;strokeWidth=1.2;strokeColor=#2ee6c5;whiteSpace=wrap;html=1;" value="Organisation" vertex="1">
+          <mxGeometry height="36" width="160" x="590" y="235" as="geometry" />
+        </mxCell>
+        <mxCell id="site" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontColor=#e6e8f0;fontFamily=Helvetica;strokeWidth=1.2;strokeColor=#2ee6c5;whiteSpace=wrap;html=1;" value="Site" vertex="1">
+          <mxGeometry height="36" width="160" x="590" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="bld" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontColor=#e6e8f0;fontFamily=Helvetica;strokeWidth=1.2;strokeColor=#2ee6c5;whiteSpace=wrap;html=1;" value="Building" vertex="1">
+          <mxGeometry height="36" width="160" x="590" y="365" as="geometry" />
+        </mxCell>
+        <mxCell id="lvl" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontColor=#e6e8f0;fontFamily=Helvetica;strokeWidth=1.2;strokeColor=#2ee6c5;whiteSpace=wrap;html=1;" value="Level" vertex="1">
+          <mxGeometry height="36" width="160" x="590" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="below" parent="1" style="text;fontColor=#94a3b8;fontSize=11;align=center;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="floor plans, spaces, desks, bookings" vertex="1">
+          <mxGeometry height="30" width="190" x="575" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="az" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontColor=#e6e8f0;fontFamily=Helvetica;strokeWidth=1.2;strokeColor=#f87171;whiteSpace=wrap;html=1;" value="&lt;b style=&quot;color:#f87171&quot;&gt;Cedar authorizer&lt;/b&gt;&lt;br&gt;guardrail forbids (fixed .cedar files)&lt;br&gt;+ one permit per assignment held&lt;br&gt;default deny · forbid wins · union of grants" vertex="1">
+          <mxGeometry height="90" width="240" x="280" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="role" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#94a3b8;fontColor=#94a3b8;fontFamily=Helvetica;fontSize=11;labelBackgroundColor=#161823;exitX=0;exitY=0.5;entryX=1;entryY=0.5;html=1;" target="perm" value="holds">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="asg" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#94a3b8;fontColor=#94a3b8;fontFamily=Helvetica;fontSize=11;labelBackgroundColor=#161823;exitX=0.5;exitY=0;entryX=0.5;entryY=1;html=1;" target="role" value="grants">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="asg" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#94a3b8;fontColor=#94a3b8;fontFamily=Helvetica;fontSize=11;labelBackgroundColor=#161823;exitX=0;exitY=0.5;html=1;entryX=1;entryY=0.38;entryDx=0;entryDy=0;" target="pz" value="to">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="asg" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#94a3b8;fontColor=#94a3b8;fontFamily=Helvetica;fontSize=11;labelBackgroundColor=#161823;exitX=1;exitY=0.5;entryX=0;entryY=0.5;html=1;" target="sz" value="at">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;fontColor=#94a3b8;fontFamily=Helvetica;fontSize=11;labelBackgroundColor=#161823;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#ec4899;html=1;" target="grp" value="member of">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="asg" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;fontColor=#94a3b8;fontFamily=Helvetica;fontSize=11;labelBackgroundColor=#161823;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#f87171;html=1;" target="az" value="compiled per request">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1" edge="1" parent="1" source="site" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;fontColor=#94a3b8;fontFamily=Helvetica;fontSize=11;labelBackgroundColor=#161823;dashed=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#2ee6c5;html=1;" target="org" value="parent">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2" edge="1" parent="1" source="bld" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;fontColor=#94a3b8;fontFamily=Helvetica;fontSize=11;labelBackgroundColor=#161823;dashed=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#2ee6c5;html=1;" target="site" value="parent">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3" edge="1" parent="1" source="lvl" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;fontColor=#94a3b8;fontFamily=Helvetica;fontSize=11;labelBackgroundColor=#161823;dashed=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#2ee6c5;html=1;" target="bld" value="parent">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
