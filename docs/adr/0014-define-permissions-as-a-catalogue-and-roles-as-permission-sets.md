@@ -4,8 +4,13 @@ Status: Proposed
 
 ## Problem statement
 
-Organisations want roles that fit how they run their estate: a front desk that manages bookings but not
-floor plans, a facilities team that publishes plans but can't export data. That needs permissions fine
+Organisations want roles that fit how they run their estate:
+- a reception desk that manages visits but not floor plans;
+- an allocation manager who runs and publishes seating plans but can't change rules;
+- an integration administrator who rotates credentials but can't read bookings;
+- a privacy officer who answers subject access requests.
+
+Across nine pillars, from branding to retention. That needs permissions fine
 enough to compose, and custom roles built from them, next to the built-in roles spaceweave ships. If
 permissions are coarse, every organisation gets admin-or-nothing; if their identifiers are unstable,
 every rename breaks stored roles.
@@ -67,23 +72,28 @@ Option B, with permissions named for the job (`floorplan.publish`), not the tabl
   - an id: lower-case and dotted (`area.object.verb`), never renamed or reused; a retired one is marked
     deprecated and kept;
   - a title and description, which the admin UI shows;
-  - a group for the UI (Places, Floor plans, Bookings, Allocation, Rules, People and access,
-    Integrations, Data);
+  - its pillar, which is also its group in the UI (Organisation and branding, Places and floor plans,
+    Bookable, Space allocation, Bookings, Rules and availability, People and access, Integration,
+    System events and history);
   - the scope kinds it can be granted at: `organisation` only, or any place scope
-    ([0015](0015-grant-roles-at-a-scope-that-cascades-down-the-place-hierarchy.md));
-  - whether it needs step-up (the four actions in [identity](../architecture/identity.md#policies)).
+    ([0015](0015-scope-role-assignments-by-place-kind-and-audience.md));
+  - whether it needs step-up: the four actions in [identity](../architecture/identity.md#policies),
+    and the other permissions that change access, rules or personal data.
 - **Each permission is one Cedar action** with the same id. The catalogue and the Cedar schema are
   generated from one Go source, so they can't drift.
 - **A role** is a name, a description and a list of permission ids. It carries no scope: scope belongs to
-  the assignment ([0015](0015-grant-roles-at-a-scope-that-cascades-down-the-place-hierarchy.md)).
+  the assignment ([0015](0015-scope-role-assignments-by-place-kind-and-audience.md)).
   - **Built-in roles** are defined in code, can't be edited or deleted, and change only with a release.
   - **Custom roles** are data, created by organisation administrators
     ([0017](0017-only-organisation-administrators-manage-roles-and-assignments.md)).
-- **People, groups and applications all receive roles the same way.** There is no separate model for
-  API clients.
+- **People, groups and API clients all receive roles the same way.** There is no separate model for
+  API clients. Devices, connectors and jobs have fixed policies instead
+  ([0020](0020-bound-non-human-principals-by-their-channel.md)).
 - **Roles grant; they never deny.** There is no deny permission and no negative role.
-- **Roles govern administering and acting for others,** not ordinary booking. Every member of staff can
-  book for themselves where booking rules allow it.
+- **Roles govern administering and acting for others.** Booking for yourself is the member baseline,
+  and delegations, hosting and approvals are relationship policies
+  ([0018](0018-authorize-ownership-delegation-and-hosting-with-relationship-policies.md)). Whether a booking
+  is allowed now is the rules engine's decision ([0019](0019-separate-authorization-from-booking-rules.md)).
 - The first catalogue and built-in roles are drafted in the
   [authorization architecture](../architecture/authorization.md#permission-catalogue-draft).
 

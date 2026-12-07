@@ -1,24 +1,32 @@
 # Authorization patterns
 
-A playback of the ways spaceweave could implement scoped roles with Cedar, so the choices can be compared
-side by side before they are settled. It covers three questions:
-- **A. Cedar modelling:** how roles and assignments become a Cedar decision
-  ([ADR 0016](../adr/0016-compile-role-assignments-into-cedar-policies-per-request.md)).
-- **B. Scope depth:** where a role can be assigned in the place hierarchy
-  ([ADR 0015](../adr/0015-grant-roles-at-a-scope-that-cascades-down-the-place-hierarchy.md)).
-- **C. List filtering:** how "what can I see?" is answered.
+A playback of the ways spaceweave could implement [authorization](authorization.md). It sets out the
+options for each open question side by side, with diagrams and one worked scenario, so the choices can
+be made with the whole product in view: booking, allocation, rules, integration and privacy, not only
+the place tree.
 
-The design they plug into is [authorization](authorization.md).
+| | Question | ADR |
+|---|---|---|
+| [A](#a-cedar-modelling) | How do role assignments become Cedar decisions? | [0016](../adr/0016-compile-role-assignments-into-cedar-policies-per-request.md) |
+| [B](#b-scope-shape) | What can a role assignment be scoped to: where, what and whose? | [0015](../adr/0015-scope-role-assignments-by-place-kind-and-audience.md) |
+| [C](#c-relationships) | How are ownership, delegation, hosting and approval authorized? | [0018](../adr/0018-authorize-ownership-delegation-and-hosting-with-relationship-policies.md) |
+| [D](#d-list-filtering) | How is "what can I see?" answered? | [0013](../adr/0013-decide-authorization-with-cedar-behind-one-authorizer.md) |
+| [E](#e-authorization-and-business-rules) | Where does authorization stop and the booking rules engine start? | [0019](../adr/0019-separate-authorization-from-booking-rules.md) |
+| [F](#f-non-human-principals) | How are scripts, kiosks, connectors and jobs authorized? | [0020](../adr/0020-bound-non-human-principals-by-their-channel.md) |
 
 ## One scenario for every pattern
 
 | | |
 |---|---|
-| **Places** | Organisation Acme. London site with building B1 and levels L1 to L3. Manchester site with building M1 and level G |
-| **Roles** | **Site administrator** (`place.manage`, `floorplan.publish`, `booking.manage`, …). **Booking administrator** (`booking.manage`, `booking.approve`, `checkin.override`) |
-| **People** | Priya is in the Entra group **Facilities London**. Sam is not in it |
-| **Assignments** | a-91: Facilities London holds Site administrator at the London site. a-92: Priya holds Booking administrator at building M1 |
-| **Questions** | 1. May Priya publish the plan for London L3? (yes, through a-91) 2. May Priya cancel someone's booking on Manchester G? (yes, through a-92) 3. May Priya publish a plan for Manchester G? (no) 4. May Sam do any of these? (no) |
+| **Places** | Organisation Acme. London venue: building B1 with levels L1 to L3, a car park space with EV and standard bays, and the Trading neighbourhood on L3. Manchester venue: building M1, level G |
+| **Groups** | Facilities London (Entra org team). Car parks (Entra). Sales (Entra), with Priya's team as a nested group. Project Atlas (a delivery team, until 31 March) |
+| **Assignments** | a-91: Facilities London holds Workplace administrator at London. a-140: Car parks holds Booking administrator at the organisation, for `parking_bay`. a-150: Raj holds Captain at the Trading neighbourhood. a-160: Mia (Sales lead) holds Booking administrator at the organisation, for the audience Sales |
+| **Relationships** | Sam has a "book for" delegation from Priya until 30 June. Priya hosts a visit from a guest on Friday |
+| **Non-human** | A kiosk installed in the L3 kitchen space. The calendar-sync connector. A Terraform client scoped to London |
+| **Questions** | 1. May Facilities London publish the L3 plan? 2. May Car parks cancel a booking for an EV bay in Manchester? 3. May Raj check someone in at a Trading desk, or at an L1 desk? 4. May Mia move a Sales person's booking in Manchester? 5. May Sam book a desk for Priya, and for Kim? 6. May the kiosk cancel a booking? 7. May anyone read Priya's badge-ins? |
+
+The answers are 1 yes, 2 yes, 3 yes then no, 4 yes, 5 yes then no, 6 no, and 7 no. Each answer is
+reached in a different way in each pattern below.
 
 ## A. Cedar modelling
 
@@ -26,222 +34,214 @@ The design they plug into is [authorization](authorization.md).
 
 Source: [`diagrams/authorization-cedar-patterns.drawio`](diagrams/authorization-cedar-patterns.drawio)
 
-cedar-go does not support policy templates. Its README lists them among what it doesn't yet include,
-and since v1.9.0 template links are refused
+cedar-go does not support policy templates. Its README lists them among what it doesn't yet include, and
+since v1.9.0 template links are refused
 ([README](https://github.com/cedar-policy/cedar-go#comparison-to-the-rust-implementation),
 [v1.9.0](https://github.com/cedar-policy/cedar-go/releases/tag/v1.9.0)). Templates are Cedar's own
 answer to scoped roles, so every pattern below either stands in for them or avoids them.
 
 ### A1. Compile each assignment into a policy (recommended)
 
-**Stored in SQL:**
-- roles and their permissions;
-- assignments: principal, role and scope.
-
-**For each request:**
-- load the assignments of the principal and of its groups;
-- write one policy per assignment;
-- add the guardrails.
+SQL holds roles and assignments. Each request loads the assignments of the principal and its groups,
+and writes one policy per assignment. A scope's kind and audience parts become `when` conditions, so
+every part of the scope ([B](#b-scope-shape)) stays inside Cedar.
 
 ```cedar
-@assignment("a-91") @role("site-administrator")
-permit (principal in Group::"facilities-london",
-        action in [Action::"place.manage", Action::"floorplan.publish", Action::"booking.manage"],
-        resource in Site::"london");
+@assignment("a-140") @role("booking-administrator")
+permit (principal in Group::"car-parks",
+        action in [Action::"booking.view.details", Action::"booking.manage", Action::"checkin.override"],
+        resource in Organisation::"acme")
+when { resource.kind == "parking_bay" };
 
-@assignment("a-92") @role("booking-administrator")
-permit (principal == User::"priya",
-        action in [Action::"booking.manage", Action::"booking.approve", Action::"checkin.override"],
-        resource in Building::"m1");
+@assignment("a-160") @role("booking-administrator")
+permit (principal == Person::"mia",
+        action in [Action::"booking.view.details", Action::"booking.manage", Action::"checkin.override"],
+        resource in Organisation::"acme")
+when { resource.owner in Group::"sales" };
 ```
-
-**Entities for question 1:**
-- `User::"priya"`, with parent `Group::"facilities-london"`;
-- `FloorPlan` → `Level::"l3"` → `Building::"b1"` → `Site::"london"` → `Organisation::"acme"`.
-
-**Decision:** allow. The reasons are `[a-91]`.
 
 - **Pros**
   - Uses only stable cedar-go features.
-  - Each policy reads like Cedar's template-linked policy.
+  - Each policy reads like a template-linked policy.
   - The reasons name the exact assignment.
-  - A role or assignment change applies on the next request, with nothing to sync.
+  - A change applies on the next request, with nothing to sync.
+  - Kind and audience limits are just more conditions.
 - **Cons**
-  - The policy set is built per principal, at a cost of one policy per assignment that person holds.
-- **Upgrade path:** if cedar-go adds templates, this becomes one template per role plus one link per
-  assignment, with the same meaning.
+  - The policy set is built per principal.
+- **Upgrade path:** to native templates, if cedar-go adds them.
 
 ### A2. One policy per role, scopes in entity tags
 
-**Stored in SQL:** the same as A1.
-
-**For each request:**
-- merge the scopes of the principal's own assignments and its groups' into tags on the principal, one
-  tag per role;
-- the policy set has one policy per role.
-
-```cedar
-@role("site-administrator")
-permit (principal,
-        action in [Action::"place.manage", Action::"floorplan.publish", Action::"booking.manage"],
-        resource)
-when { principal.hasTag("site-administrator") &&
-       resource in principal.getTag("site-administrator") };
-```
-
-Priya's entity carries these tags:
-
-```json
-"tags": {
-  "site-administrator":    [{"__entity": {"type": "Site",     "id": "london"}}],
-  "booking-administrator": [{"__entity": {"type": "Building", "id": "m1"}}]
-}
-```
-
-**Decision:** allow. The reason is the role policy, not the assignment.
+One policy per role reads the principal's scopes from tags, `resource in principal.getTag("role")`.
 
 - **Pros**
-  - The policy set changes only when a role changes, so it can be built once and shared.
+  - The policy set changes only when a role changes.
 - **Cons**
-  - Group grants are merged in Go before Cedar sees them, so part of the logic is outside Cedar.
-  - The audit can't say which assignment allowed the request without a second lookup.
-  - The conditions are harder to read and review.
+  - Kind and audience limits don't fit in a tag, so they need a policy per role and limit combination.
+  - Group grants are merged in Go before Cedar sees them.
+  - The reasons name the role, not the assignment.
 
-### A3. Roles as groups, one per role and place
+### A3. Roles as groups, one per role and scope
 
-**Stored in SQL:** the same.
+The principal is placed `in RoleAt::"booking-administrator@acme/parking_bay"`, with a policy per group.
 
-**For each request:**
-- each assignment becomes a parent of the principal, such as `RoleAt::"site-administrator@london"`;
-- a policy per role-and-place group carries the scope.
-
-```cedar
-permit (principal in RoleAt::"site-administrator@london",
-        action in [Action::"place.manage", Action::"floorplan.publish", Action::"booking.manage"],
-        resource in Site::"london");
-```
-
-- **Pros**
-  - This is Cedar's first documented pattern
-    ([roles with groups](https://docs.cedarpolicy.com/bestpractices/bp-implementing-roles-groups.html)).
 - **Cons**
-  - Roles × places groups, each still needing its own policy to carry the place. That is A1 with an
-    extra entity in the middle.
+  - The number of groups grows as roles × places × kinds × audiences.
 
 ### A4. Native templates
 
-```cedar
-@role("site-administrator")
-permit (principal in ?principal,
-        action in [Action::"place.manage", Action::"floorplan.publish", Action::"booking.manage"],
-        resource in ?resource);
-// link a-91: ?principal = Group::"facilities-london", ?resource = Site::"london"
-```
+The future shape of A1. Not possible with cedar-go today.
 
-Not possible with cedar-go today. This is the shape A1 grows into.
+### A5. Role checks in Go, Cedar only for guardrails
 
-### A5. Role checks in Go, Cedar for guardrails only
-
-**What happens:**
-- Go walks the assignments and the place ancestors, and decides the grant itself.
-- Cedar runs only the forbid guardrails, with a single `permit (principal, action, resource)` beneath
-  them.
-
-- **Pros**
-  - The simplest Cedar use.
 - **Cons**
-  - Two engines decide.
-  - The cascade and explanations are hand-written.
-  - Cedar adds little.
-
-### Comparison
+  - Two engines decide, and the kind, audience and place logic is hand-written.
 
 | | A1 compiled | A2 tags | A3 role groups | A4 templates | A5 Go + guardrails |
 |---|---|---|---|---|---|
 | Works with cedar-go today | yes | yes | yes | **no** | yes |
-| Whole decision inside Cedar | yes | partly (group merge in Go) | yes | yes | no |
-| Reasons name the assignment | **yes** | no, the role | no, the group | yes | hand-built |
-| Policies per request | assignments the principal holds | number of roles | role-and-place groups held | links held | 1 plus guardrails |
-| Policy set shareable across users | no | **yes** | no | yes | yes |
-| Readability for reviewers | high | medium | medium | high | n/a |
-| **Recommendation** | **chosen** | fallback if per-user cost matters | no | when cedar-go adds templates | no |
+| Kind and audience limits | conditions | a policy per combination | a group per combination | conditions | Go |
+| Whole decision inside Cedar | yes | partly | yes | yes | no |
+| Reasons name the assignment | **yes** | no | no | yes | hand-built |
+| **Recommendation** | **chosen** | no | no | when cedar-go adds templates | no |
 
-## B. Scope depth
+## B. Scope shape
 
-![Scope depth](diagrams/authorization-cascade.drawio.svg)
+![Scope shape](diagrams/authorization-cascade.drawio.svg)
 
 Source: [`diagrams/authorization-cascade.drawio`](diagrams/authorization-cascade.drawio)
 
-Wherever a role is assigned, it cascades down through Cedar's `in`. The options differ in where an
-assignment can attach.
+A role assignment is scoped along up to three dimensions. Each option adds to the one before.
 
-### B1. Organisation, Site, Building, Level (recommended now)
-
-- **Example:** Facilities London at the London site; a captain for London L3.
-- **Entities per request:** the resource and at most four ancestors.
-- **Lists:** filter on the `site_id`, `building_id` and `level_id` columns every place-bound row
-  already carries.
-- **Admin UI:** a four-level tree picker.
-- **Risk:** a zone captain gets the whole level.
-
-### B2. B1 plus Space
-
-- **Example:** a captain for the "Quiet zone" on L3; an attendant for the B1 car park.
-- **Entities per request:** a longer chain, because spaces nest.
-- **Lists:** add a `space_path` column, or a closure table for spaces.
-- **Admin UI:** the tree gains space nodes from the published floor plan.
-- **Risk:** a new floor-plan revision can move or remove a space. Assignments must follow the
-  revision's space mapping
-  ([floor-plan pipeline](floor-plan-pipeline.md)), or they are lost.
-
-### B3. B2 plus Group as an audience
-
-- **Example:** a team lead manages the bookings of the people in their team, wherever they sit.
-- **Entities per request:** the resource's owner and that owner's groups, as well as the place chain.
-- **Lists:** a join from bookings to their owners' groups.
-- **Admin UI:** a second picker for whom the role covers, as well as where.
-- **Risk:** two axes per grant are hard to explain, and the case overlaps with `Delegation` and booking
-  rules.
-
-### B4. B1 plus Collections
-
-- **Example:** a "London estate" collection holds the London site and a satellite office in another
-  site's tree. One assignment covers both.
-- **Entities per request:** the place chain plus each place's collections, as extra parents. Cedar
-  allows several parents per entity.
-- **Lists:** the collections expand to their places when filtering.
-- **Admin UI:** a collection editor and a picker that shows collections next to the tree.
-- **Risk:** more than one path to the same desk, so "why can they?" needs the reasons from the decision.
-
-### Comparison
-
-| | B1 | B2 | B3 | B4 |
+| Option | Where | What | Whose | Who it serves in the roadmap |
 |---|---|---|---|---|
-| Meets the stated requirement (site to building to level) | yes | yes | yes | yes |
-| Zone or car-park captains | no | **yes** | yes | no |
-| Grants over a team's people | no | no | **yes** | no |
-| Groupings that cross the tree | no | no | no | **yes** |
-| Ancestors loaded per check | at most 4 | 4 plus space depth | place chain plus owner's groups | place chain plus collections |
-| Depends on floor-plan revision mapping | no | **yes** | yes | no |
-| **Recommendation** | **now** | next, once space keys are stable | not yet, use Delegation | when a customer has a cross-site estate |
+| **B1** | Organisation, venue, building, level | none | none | Workplace and floor-plan administrators |
+| **B2** | B1 plus space and neighbourhood | none | none | Captains of a neighbourhood or zone; a car park attendant; a room owner; a kiosk's space |
+| **B3** | B2 | kinds and labels, the `Selector` language | none | Parking teams across venues; event-space coordinators; EV bay managers; approvers for request-only rooms |
+| **B4 (recommended)** | B2 | kinds and labels | an audience group | Team leads and assistants managing their team's bookings and intents; HR business partners for a department's allocation |
+| **B5** | B4 plus collections | kinds and labels | an audience group | Regional estates teams over venues that the tree doesn't group |
 
-B2 and B4 add to B1 without changing stored assignments: each just allows another scope type.
+**Notes on each part:**
+- **Where** follows the place tree with Cedar's `in`:
+  - space-level grants follow the floor-plan revision's mapping when spaces move
+    ([floor-plan pipeline](floor-plan-pipeline.md));
+  - a neighbourhood is an extra parent of its current members, so a captain's reach follows the
+    neighbourhood's dated membership.
+- **What** reuses the `Selector` vocabulary, so a role scoped to "EV bays at HQ" means exactly what a rule
+  scoped to "EV bays at HQ" means.
+- **Whose** applies only to records that belong to people: bookings, intents, placements, waitlist
+  entries and visits. Place configuration has no owner, so an audience-limited role can't change it.
+  The admin UI warns when a role holds such permissions.
+- **Collections** (B5) can be added later as extra parents without changing stored assignments.
 
-## C. List filtering
+**Recommendation:** B4 now, with a scope type that leaves room for B5.
+
+## C. Relationships
+
+![Relationships](diagrams/authorization-relationships.drawio.svg)
+
+Source: [`diagrams/authorization-relationships.drawio`](diagrams/authorization-relationships.drawio)
+
+Much of what people do isn't administration at all. They manage their own bookings, a delegate books for
+their manager, a host manages a guest's visit, an approver decides requests routed to them, and a
+kiosk records check-ins in its own space. Roles are the wrong tool for these: the grant follows a
+relationship between two specific records, and it comes and goes with that relationship.
+
+### C1. Code-owned relationship policies over entity attributes (recommended)
+
+A small fixed set of Cedar policies, shipped with spaceweave, covers every relationship. The authorizer
+fills in the attributes they read: the booking's `owner`, the visit's `host`, the delegations the
+principal currently holds, and the device's `space`.
+
+```cedar
+@id("owner")
+permit (principal, action in Action::"member.ownRecords", resource)
+when { resource has owner && resource.owner == principal };
+
+@id("delegation-book-for")
+permit (principal, action in Action::"booking.createFor", resource)
+when { context has actingFor &&
+       principal in context.actingFor.delegates.bookFor &&
+       resource.owner == context.actingFor };
+
+@id("host")
+permit (principal, action in Action::"visit.hostActions", resource is Visit)
+when { resource.host == principal };
+```
+
+- **Pros**
+  - Reviewed once in code, the same for every organisation.
+  - The validity dates are applied when the attributes are loaded.
+  - The reasons name the relationship ("delegation-book-for").
+- **Cons**
+  - The authorizer must load the right relationship data for each kind of record.
+
+### C2. Compile each delegation into a permit, like a role assignment
+
+- **Pros**
+  - One mechanism for everything.
+- **Cons**
+  - Delegations from Exchange calendar grants change often, so many short-lived policies.
+  - Ownership can't be expressed this way at all.
+
+### C3. Check relationships in Go before calling Cedar
+
+- **Cons**
+  - Ownership and delegation are the most common checks, so most decisions would happen outside Cedar.
+
+**Recommendation:** C1.
+
+## D. List filtering
 
 Cedar decides one request at a time, so it can't directly answer "every booking I may see".
 
 | Option | How | Pros | Cons |
 |---|---|---|---|
-| **C1. Scopes from assignments (recommended)** | `Scopes(ctx, action)` returns the places where the principal holds the action, and the list query filters on ancestor columns | One indexed query; uses the same assignments as `Authorize` | Guardrails that depend on an object's own attributes need a per-row re-check; needs a test that the two paths agree |
-| C2. cedar-go batch evaluation | `x/exp/batch` partially evaluates the policies with the resource as a variable | Cedar answers it | Experimental, with no compatibility guarantee ([batch](https://pkg.go.dev/github.com/cedar-policy/cedar-go/x/exp/batch)) |
-| C3. Check every candidate | Load the rows, then call `Authorize` for each one | Always right | Cost grows with the size of the estate; paging breaks |
+| **D1. Scopes from the same sources (recommended)** | `Scopes(ctx, action)` returns the place nodes, kinds and audiences from assignments, plus "mine" and "people I'm a delegate for". The list query filters on ancestor columns, `kind` and owner | One indexed query | Rows a guardrail touches, such as private bookings, are re-checked one by one; needs a test that the two paths agree |
+| D2. cedar-go batch evaluation | `x/exp/batch` partially evaluates the policies with the resource as a variable | Cedar answers it | Experimental, with no compatibility guarantee ([batch](https://pkg.go.dev/github.com/cedar-policy/cedar-go/x/exp/batch)) |
+| D3. Check every candidate | Load rows, then call `Authorize` for each | Always right | Cost grows with the estate; paging breaks |
 
-The test that keeps C1 honest is a property test: it generates a place tree, roles and assignments,
-then for every principal, action and place checks that `Authorize` allows the place exactly when
-`Scopes` covers it.
+The property test that keeps D1 honest generates places, groups, assignments and delegations. For every
+principal, action and record, it checks that `Authorize` allows the record exactly when `Scopes` covers
+it.
 
-## The request flow
+## E. Authorization and business rules
+
+The domain model already has a rules layer: ordered `Rule`s (allow, deny, limit, require approval)
+over selectors, with `Quota`, `Entitlement`, `OperatingHours`, `Closure` and `CapacityLimit`, applied
+to allocation, booking and check-in.
+
+| Option | How | Pros | Cons |
+|---|---|---|---|
+| E1. Everything in Cedar | Rules and quotas become Cedar policies | One engine | Cedar has no ordering, no counting and no "most specific wins"; quotas need counts loaded into context; rules written by admins would be Cedar |
+| **E2. Authorization first, then the rules engine (recommended)** | Cedar decides whether the principal may act on the record; the rules engine then decides whether this booking is allowed now | Each engine does what it is built for; rules keep their ordering, limits and explanations | Two explanations to show; the order must be the same in every path: web, assistant, calendar reconciliation and allocation |
+| E3. Rules compiled into Cedar | Admin rules are translated into Cedar | One decision | Precedence and quotas don't translate; a second compiler to maintain |
+
+Where they meet:
+- an `Entitlement`'s audience, or an `Approval`'s approver, can name a role;
+- the rules engine resolves that by asking `Scopes` for the role's permission at the target.
+
+Calendar bookings arriving through sync (threat T10) skip layer 2 under the connector's fixed policy,
+but never skip layer 3.
+
+**Recommendation:** E2.
+
+## F. Non-human principals
+
+| Principal | F1. Roles for everyone | **F2. Fixed policies plus bounded roles (recommended)** |
+|---|---|---|
+| `ApiClient` (scripts, Terraform, workflow tools) | Role assignments | Role assignments, bounded by the client's scopes (venue or organisation) and Entra app roles. It never holds `role.*` or personal-data exports |
+| `Device` (kiosks, displays) | A "kiosk" role per device | A fixed policy: status and check-in in its own space. Moving the device moves its reach |
+| `Connector` (SCIM, calendar sync, HR, sensors) | A role per connector | A fixed policy per connector kind. Its writes still pass the rules engine |
+| `Job` (allocation, release, retention) | A system role | A fixed policy per job type. A run an admin started records that admin; publishing still needs the admin's step-up |
+
+F1 makes every kiosk and connector an administrator's assignment to forget. F2 keeps their reach
+fixed in code, where it is reviewed. A third option, letting system principals skip authorization
+entirely, is ruled out: it is how a compromised connector becomes an administrator.
+
+**Recommendation:** F2.
+
+## Request flow
 
 ![Authorization request flow](diagrams/authorization-request-flow.drawio.svg)
 
@@ -250,7 +250,7 @@ Source: [`diagrams/authorization-request-flow.drawio`](diagrams/authorization-re
 ## Sources
 
 - [cedar-go](https://github.com/cedar-policy/cedar-go), its
-  [releases](https://github.com/cedar-policy/cedar-go/releases) and
+  [releases](https://github.com/cedar-policy/cedar-go/releases) and its
   [package documentation](https://pkg.go.dev/github.com/cedar-policy/cedar-go)
 - Cedar:
   [implementing roles](https://docs.cedarpolicy.com/bestpractices/bp-implementing-roles.html);

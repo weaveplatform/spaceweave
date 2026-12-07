@@ -1,0 +1,88 @@
+<mxfile host="localhost">
+  <diagram id="p3hgcpk0-r9ul" name="Page-1">
+    <mxGraphModel dx="1461" dy="739" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" background="#161823" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="t" parent="1" style="text;fontColor=#e6e8f0;fontSize=16;fontStyle=1;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="Relationship policies: permissions that follow a relationship, not a role" vertex="1">
+          <mxGeometry height="30" width="700" x="20" y="5" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontColor=#e6e8f0;fontFamily=Helvetica;fontSize=11;strokeWidth=1.2;strokeColor=#ec4899;whiteSpace=wrap;html=1;" value="&lt;b&gt;Priya&lt;/b&gt; · member" vertex="1">
+          <mxGeometry height="50" width="170" x="30" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="r1" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontColor=#e6e8f0;fontFamily=Helvetica;fontSize=11;strokeWidth=1.2;strokeColor=#3b82f6;whiteSpace=wrap;html=1;" value="Priya&#39;s booking" vertex="1">
+          <mxGeometry height="50" width="180" x="420" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="n1" parent="1" style="text;fontColor=#94a3b8;fontSize=10;fontFamily=Helvetica;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;" value="Everyone manages their own bookings, intents, vehicles and delegations: the member baseline" vertex="1">
+          <mxGeometry height="60" width="175" x="615" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontColor=#e6e8f0;fontFamily=Helvetica;fontSize=11;strokeWidth=1.2;strokeColor=#ec4899;whiteSpace=wrap;html=1;" value="&lt;b&gt;Sam&lt;/b&gt;&lt;br&gt;delegate: book for Priya,&lt;br&gt;until 30 June" vertex="1">
+          <mxGeometry height="80" width="170" x="30" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="r2a" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontColor=#e6e8f0;fontFamily=Helvetica;fontSize=11;strokeWidth=1.2;strokeColor=#3b82f6;whiteSpace=wrap;html=1;" value="a desk booked for Priya" vertex="1">
+          <mxGeometry height="38" width="180" x="420" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="r2b" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontFamily=Helvetica;fontSize=11;strokeWidth=1.2;strokeColor=#4b5263;dashed=1;fontColor=#6b7280;whiteSpace=wrap;html=1;" value="a desk booked for Kim" vertex="1">
+          <mxGeometry height="38" width="180" x="420" y="182" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" parent="1" style="text;fontColor=#94a3b8;fontSize=10;fontFamily=Helvetica;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;" value="Valid only between the delegation&#39;s dates; the booking records Priya as owner and Sam as acting delegate" vertex="1">
+          <mxGeometry height="80" width="175" x="615" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontColor=#e6e8f0;fontFamily=Helvetica;fontSize=11;strokeWidth=1.2;strokeColor=#ec4899;whiteSpace=wrap;html=1;" value="&lt;b&gt;Priya&lt;/b&gt; · host" vertex="1">
+          <mxGeometry height="50" width="170" x="30" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="r3" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontColor=#e6e8f0;fontFamily=Helvetica;fontSize=11;strokeWidth=1.2;strokeColor=#3b82f6;whiteSpace=wrap;html=1;" value="Friday&#39;s visit from a guest" vertex="1">
+          <mxGeometry height="50" width="180" x="420" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" parent="1" style="text;fontColor=#94a3b8;fontSize=10;fontFamily=Helvetica;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;" value="The guest never signs in; the host and reception act for them" vertex="1">
+          <mxGeometry height="60" width="175" x="615" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="a4" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontColor=#e6e8f0;fontFamily=Helvetica;fontSize=11;strokeWidth=1.2;strokeColor=#8b5cf6;whiteSpace=wrap;html=1;" value="&lt;b&gt;Approver&lt;/b&gt;&lt;br&gt;holds Approver at London,&lt;br&gt;for event_space" vertex="1">
+          <mxGeometry height="60" width="170" x="30" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="r4" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontColor=#e6e8f0;fontFamily=Helvetica;fontSize=11;strokeWidth=1.2;strokeColor=#3b82f6;whiteSpace=wrap;html=1;" value="approval for a request-only&lt;br&gt;event space in London" vertex="1">
+          <mxGeometry height="60" width="180" x="420" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" parent="1" style="text;fontColor=#94a3b8;fontSize=10;fontFamily=Helvetica;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;" value="The Approval names a role; the rules engine routes it, the authorizer checks the role at the resource" vertex="1">
+          <mxGeometry height="60" width="175" x="615" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="a5" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontColor=#e6e8f0;fontFamily=Helvetica;fontSize=11;strokeWidth=1.2;strokeColor=#f5b13d;whiteSpace=wrap;html=1;" value="&lt;b&gt;Kiosk&lt;/b&gt; (Device)&lt;br&gt;installed in the L3 kitchen" vertex="1">
+          <mxGeometry height="80" width="170" x="30" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="r5a" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontColor=#e6e8f0;fontFamily=Helvetica;fontSize=11;strokeWidth=1.2;strokeColor=#3b82f6;whiteSpace=wrap;html=1;" value="check in at a desk in that space" vertex="1">
+          <mxGeometry height="38" width="180" x="420" y="415" as="geometry" />
+        </mxCell>
+        <mxCell id="r5b" parent="1" style="rounded=1;arcSize=8;fillColor=#1d2030;fontFamily=Helvetica;fontSize=11;strokeWidth=1.2;strokeColor=#4b5263;dashed=1;fontColor=#6b7280;whiteSpace=wrap;html=1;" value="cancel a booking" vertex="1">
+          <mxGeometry height="38" width="180" x="420" y="467" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" parent="1" style="text;fontColor=#94a3b8;fontSize=10;fontFamily=Helvetica;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;" value="A fixed policy: status and check-in in its own space. Moving the device moves its reach" vertex="1">
+          <mxGeometry height="80" width="175" x="615" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="a1" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#4ade80;fontColor=#4ade80;fontFamily=Courier New;fontSize=10;labelBackgroundColor=#161823;exitX=1;entryX=0;exitY=0.5;entryY=0.5;html=1;" target="r1" value="owner">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="a2" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#4ade80;fontColor=#4ade80;fontFamily=Courier New;fontSize=10;labelBackgroundColor=#161823;entryX=0;entryY=0.5;html=1;exitX=1;exitY=0.175;exitDx=0;exitDy=0;" target="r2a" value="delegation-book-for">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2b" edge="1" parent="1" source="a2" style="edgeStyle=orthogonalEdgeStyle;endArrow=cross;endFill=0;dashed=1;strokeColor=#f87171;fontColor=#f87171;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#161823;entryX=0;entryY=0.5;html=1;exitX=1;exitY=0.825;exitDx=0;exitDy=0;" target="r2b" value="no delegation from Kim">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="a3" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#4ade80;fontColor=#4ade80;fontFamily=Courier New;fontSize=10;labelBackgroundColor=#161823;exitX=1;entryX=0;exitY=0.5;entryY=0.5;html=1;" target="r3" value="host">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="a4" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#4ade80;fontColor=#4ade80;fontFamily=Courier New;fontSize=10;labelBackgroundColor=#161823;exitX=1;entryX=0;exitY=0.5;entryY=0.5;html=1;" target="r4" value="approver">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="a5" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#4ade80;fontColor=#4ade80;fontFamily=Courier New;fontSize=10;labelBackgroundColor=#161823;entryX=0;entryY=0.5;html=1;exitX=1;exitY=0.175;exitDx=0;exitDy=0;" target="r5a" value="device-space">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5b" edge="1" parent="1" source="a5" style="edgeStyle=orthogonalEdgeStyle;endArrow=cross;endFill=0;dashed=1;strokeColor=#f87171;fontColor=#f87171;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#161823;entryX=0;entryY=0.5;html=1;exitX=1;exitY=0.825;exitDx=0;exitDy=0;" target="r5b" value="outside its fixed policy">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ft" parent="1" style="text;fontColor=#94a3b8;fontSize=11;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="Green: allowed, with the policy id that allowed it · red: refused (default deny)" vertex="1">
+          <mxGeometry height="20" width="700" x="20" y="520" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

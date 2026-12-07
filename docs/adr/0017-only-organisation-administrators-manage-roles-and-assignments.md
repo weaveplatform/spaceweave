@@ -50,6 +50,9 @@ Option A for now, as chosen. Option B can be added later without changing stored
   person or removing them from the mapped group. A change that would leave none is refused.
 - Every change is written to the audit log in the same transaction, with the before and after.
 - Built-in roles can't be changed by anyone.
+- Nobody can assign a role to themselves, so the duties kept apart between Organisation administrator
+  and Privacy officer stay apart
+  ([0021](0021-enforce-privacy-and-information-barriers-as-guardrail-policies.md)).
 
 ## Consequences
 

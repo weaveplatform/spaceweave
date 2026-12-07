@@ -56,6 +56,7 @@ in principal.getTag("role-id") }`, with the principal's scopes per role put in i
 **Cons**
 - Group grants must be merged into the user's tags in Go first, so part of the logic is outside Cedar.
 - The reasons name the role, not the assignment.
+- A scope's kind and audience parts don't fit in a tag, so each combination needs its own policy.
 
 ### Option A3: Roles as groups, one per role and scope
 
@@ -65,7 +66,7 @@ in principal.getTag("role-id") }`, with the principal's scopes per role put in i
 - Cedar's documented first pattern.
 
 **Cons**
-- Groups grow as roles × places, and one policy per group is needed to carry the scope anyway.
+- Groups grow as roles × places × kinds × audiences, and each still needs a policy to carry its scope.
 
 ### Option A4: Native templates
 
@@ -92,7 +93,10 @@ Proposed, to be confirmed:
 - The principal clause is `principal == User::"…"` (or `Application::"…"`) for a direct assignment, and
   `principal in Group::"…"` for a group's.
 - The action clause lists the role's permissions that can apply at the assignment's scope.
-- The resource clause is `resource in <Scope>::"…"`, or no constraint for an organisation-wide one.
+- The resource clause is `resource in <place>::"…"` for the scope's where part
+  ([0015](0015-scope-role-assignments-by-place-kind-and-audience.md)).
+- A scope's what part becomes `when { resource.kind in [...] }`, with label tests.
+- A scope's whose part becomes `when { resource.owner in Group::"…" }`.
 - Compiled text is built from ids only through cedar-go's AST, never by string concatenation.
 
 ## Consequences

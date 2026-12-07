@@ -4,17 +4,32 @@ Status: Accepted
 
 ## Problem statement
 
-Every request to spaceweave has to answer one question: may this person, group member or application
-do this action to this object? Booking administrators, floor-plan editors, captains and scripts all act on
-places that sit in a hierarchy. If each module answers that question in its own code, the answers drift
+Every request to spaceweave has to answer one question: may this principal do this action to this
+record, through this channel? The principals include:
+- people booking for themselves or as delegates;
+- captains, approvers, hosts and receptionists;
+- workplace, allocation, integration and privacy administrators;
+- scripts, kiosks, connectors and spaceweave's own jobs.
+
+The records span all nine pillars of the domain model, on a place tree and a people tree. If each module answers that question in its own code, the answers drift
 apart, nobody can explain why a request was allowed, and broken object-level authorization (OWASP
 API1:2023, threat T5 in the [threat model](../architecture/threat-model.md)) becomes likely.
 
 ## Context
 
-- **What the domain needs** ([domain model](../research/market/domain-model.md#users--rbac)): a role is
-  granted to a person or group, scoped to the organisation, a venue, building, level or group. Grants at
-  one place must reach everything beneath it ([ADR 0015](0015-grant-roles-at-a-scope-that-cascades-down-the-place-hierarchy.md)).
+- **What the domain needs** ([domain model](../research/market/domain-model.md#users--rbac)):
+  - roles granted to people and groups at a scope;
+  - delegations with validity dates;
+  - approvers named by role;
+  - entitlements whose audience is a group, role or person;
+  - privacy promises that no configuration may break ([personal data](../architecture/personal-data.md)).
+- **Callers** ([integration architecture](../architecture/integration-architecture.md)):
+  - the web app, the Teams app and the Outlook add-in;
+  - the assistant through MCP;
+  - scripts with client credentials;
+  - kiosks with device credentials;
+  - SCIM, calendar sync, the HR feed and sensors;
+  - worker and solver jobs.
 - **What identity already promises** ([identity](../architecture/identity.md)): spaceweave checks every
   token and every call itself; admins need step-up through the `acrs` claim for four actions;
   applications are limited by role per office; assistants get exactly the person's permissions.
@@ -91,7 +106,7 @@ building two things cedar-go lacks: a stand-in for templates, and list filtering
 - **One authorizer.** The identity module owns an `Authorizer` with two methods:
   - `Authorize(ctx, action, resource)` returns allow or deny with the reasons;
   - `Scopes(ctx, action)` returns where the principal holds an action, for list filtering
-    ([patterns](../architecture/authorization-patterns.md#c-list-filtering)).
+    ([patterns](../architecture/authorization-patterns.md#d-list-filtering)).
 - **Every command and every object read goes through it.** Handlers resolve the target object first,
   then ask. A route-level check alone is not enough.
 - **Only stable cedar-go APIs in the decision path:** `cedar.Authorize`, `PolicySet`, `EntityMap`.
@@ -110,10 +125,15 @@ building two things cedar-go lacks: a stand-in for templates, and list filtering
 - Decisions are explainable: the audit log records which policy (and so which role assignment) allowed
   a write.
 - The authorizer must load the right entities for each request; missing ancestors would deny, not allow.
-- Follow-ups: the permission catalogue ([0014](0014-define-permissions-as-a-catalogue-and-roles-as-permission-sets.md)),
-  scope depth ([0015](0015-grant-roles-at-a-scope-that-cascades-down-the-place-hierarchy.md)), the
-  policy shape ([0016](0016-compile-role-assignments-into-cedar-policies-per-request.md)) and who
-  administers ([0017](0017-only-organisation-administrators-manage-roles-and-assignments.md)).
+- Follow-ups:
+  - the permission catalogue ([0014](0014-define-permissions-as-a-catalogue-and-roles-as-permission-sets.md));
+  - scope shape ([0015](0015-scope-role-assignments-by-place-kind-and-audience.md));
+  - the policy shape ([0016](0016-compile-role-assignments-into-cedar-policies-per-request.md));
+  - who administers ([0017](0017-only-organisation-administrators-manage-roles-and-assignments.md));
+  - relationships ([0018](0018-authorize-ownership-delegation-and-hosting-with-relationship-policies.md));
+  - the booking rules engine ([0019](0019-separate-authorization-from-booking-rules.md));
+  - non-human principals ([0020](0020-bound-non-human-principals-by-their-channel.md));
+  - privacy guardrails ([0021](0021-enforce-privacy-and-information-barriers-as-guardrail-policies.md)).
 
 ## Constraints
 
