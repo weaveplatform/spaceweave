@@ -14,3 +14,4 @@ To write a new record, copy [0000-template.md](0000-template.md) to the next fre
 | [0013](0013-choose-between-the-zanzibar-azure-and-aws-models-for-granting-access.md) | Choose between the Zanzibar, Azure and AWS models for granting access | Proposed |
 | [0014](0014-record-changes-as-domain-events-that-the-audit-log-and-webhooks-read.md) | Record changes as domain events that the audit log and webhooks read | Accepted |
 | [0015](0015-give-the-go-sdk-a-thin-layer-over-the-generated-clients.md) | Give the Go SDK a thin layer over the generated clients | Proposed |
+| [0016](0016-draw-floor-plans-with-webgl-under-an-svg-overlay.md) | Draw floor plans with WebGL under an SVG overlay | Proposed |
