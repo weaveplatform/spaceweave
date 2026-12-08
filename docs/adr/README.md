@@ -13,3 +13,4 @@ To write a new record, copy [0000-template.md](0000-template.md) to the next fre
 | [0011](0011-model-bookable-kinds-as-capability-compositions.md) | Model bookable kinds as registered compositions of capabilities over one base resource | Accepted |
 | [0013](0013-choose-between-the-zanzibar-azure-and-aws-models-for-granting-access.md) | Choose between the Zanzibar, Azure and AWS models for granting access | Proposed |
 | [0014](0014-record-changes-as-domain-events-that-the-audit-log-and-webhooks-read.md) | Record changes as domain events that the audit log and webhooks read | Accepted |
+| [0016](0016-draw-floor-plans-with-webgl-under-an-svg-overlay.md) | Draw floor plans with WebGL under an SVG overlay | Proposed |
