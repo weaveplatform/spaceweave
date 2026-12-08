@@ -214,10 +214,13 @@ Measured in Chrome on the reference laptop, on a generated floor of about 1,400 
 | Action | After option A's fixes | After the WebGL renderer |
 | --- | --- | --- |
 | Pan and zoom, every skin | 50 frames a second or better | 50 or better |
+| Pan and zoom, every skin, 95% of frames | no longer than 34 ms | no longer than 34 ms |
 | Rotate, sliders, build animation | unchanged | 50 or better |
 | Editor drag | unchanged | 50 or better |
 | Longest single frame during any action | | 100 ms |
 | First picture after the model arrives | | 1 s |
+
+The 34 ms row catches stutter that an average frame rate hides: it is two frames of a 60 Hz display.
 
 A change that misses a budget isn't done.
 
