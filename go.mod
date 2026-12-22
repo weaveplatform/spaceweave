@@ -21,7 +21,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.19 // indirect
 	github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.21.1 // indirect
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.119.2 // indirect
-	github.com/aws/smithy-go v1.31.2 // indirect
+	github.com/aws/smithy-go v1.32.0 // indirect
 	github.com/golang/freetype v0.0.0-20170609003504-e2365dfdc4a0 // indirect
 	github.com/google/go-github/v88 v88.0.0 // indirect
 	github.com/google/go-querystring v1.2.0 // indirect
@@ -35,7 +35,7 @@ require (
 	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
-	golang.org/x/telemetry v0.0.0-20261218152845-530bf53207a7 // indirect
+	golang.org/x/telemetry v0.0.0-20261221175618-fabedb13fb02 // indirect
 	golang.org/x/tools v0.54.0 // indirect
 	golang.org/x/vuln v1.11.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
